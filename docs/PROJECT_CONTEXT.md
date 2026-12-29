@@ -195,3 +195,23 @@ Next step should not be another blind build. Have the user open this exact uploa
 - If local Studio testing is unavailable, join the published experience and wait 8–10 seconds. Report whether the watchdog's red diagnostic platform appears.
 - If no platform appears, the online place likely does not contain or execute the included `BootDiagnostics` Script, suggesting the wrong cloud experience/start place was published/opened, or server scripts are disabled/not executing.
 - If platform appears, use F9 → Server and capture the first red error.
+
+
+## User confirms live published symptom: sky / completely empty world (2026-12-29)
+
+User explicitly confirmed that joining the published experience displays only sky / a completely empty world. This is a live-session symptom, not merely the expected empty edit-mode viewport.
+
+The uploaded `.rbxlx` artifact previously inspected did contain both server Scripts and the HUD LocalScript, but that only verifies the local build. The latest live symptom still leaves two major branches:
+1. The cloud-published starting place does not contain the same current scripts / wrong experience or place version was republished.
+2. The live server has the scripts but they failed to execute; Main failure should be distinguished from watchdog failure via server logs.
+
+Recommended next step: retrieve live server logs, not rebuild again blindly.
+- In live Roblox game, press F9, open Log, switch context to Server. Roblox Creator documentation states server logs are visible in the Developer Console to the experience owner or group members with Edit permission, and F9 or /console opens the console.
+- Expected log strings:
+  - `[Memezito] Main.server.lua started on the server.`
+  - `[Memezito] World generated successfully: 8 bases, conveyor, arena.`
+  - `[Memezito BootCheck] Diagnostic watchdog started.`
+  - `[Memezito BootCheck] PASS: arena, conveyor, and all eight bases exist.`
+  - or `[Memezito BootCheck] FAIL: Main.server.lua did not finish building the world.`
+- If F9 does not offer Server logs, use Creator Hub → Creations → select experience → Monitoring → Observability → Server Management (or Sessions → session → View Server logs). Roblox docs: https://create.roblox.com/docs/production/analytics/observability
+- Ask user for screenshot/text of server log lines and the first red error. Do not suggest another blind republish until logs or published-place script contents establish where the failure is.
