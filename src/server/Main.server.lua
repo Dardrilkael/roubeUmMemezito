@@ -1,7 +1,9 @@
---[[
-    ROUBE UM MEMEZITO
-    Server-authoritative game logic. The world is generated at runtime.
-]]
+-- ROUBE UM MEMEZITO
+-- Server-authoritative game logic. The world is generated at runtime.
+-- Build marker: 2026-12-29-header-fix-1
+
+print("[Memezito] SERVER SCRIPT BOOTED - 2026-12-29-header-fix-1")
+
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
