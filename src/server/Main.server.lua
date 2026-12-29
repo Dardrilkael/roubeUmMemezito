@@ -50,7 +50,20 @@ local BASE_COLORS = {
     Color3.fromRGB(255, 130, 205), Color3.fromRGB(180, 195, 220),
 }
 
-local store = DataStoreService:GetDataStore(DATASTORE_NAME)
+local store
+
+local function getDataStore()
+    if store then return store end
+    local success, result = pcall(function()
+        return DataStoreService:GetDataStore(DATASTORE_NAME)
+    end)
+    if not success then
+        warn("[Memezito] DataStore unavailable; continuing without persistence: " .. tostring(result))
+        return nil
+    end
+    store = result
+    return store
+end
 local playerData = {}
 local playerBases = {}
 local bases = {}
@@ -457,8 +470,10 @@ local function sanitizeData(raw)
 end
 
 local function loadData(player)
+    local dataStore = getDataStore()
+    if not dataStore then return sanitizeData(nil) end
     local success, result = pcall(function()
-        return store:GetAsync("user_" .. player.UserId)
+        return dataStore:GetAsync("user_" .. player.UserId)
     end)
     if not success then
         warn("[Memezito] DataStore load failed for " .. player.Name .. ": " .. tostring(result))
@@ -475,8 +490,10 @@ local function saveData(player)
         rebirths = data.rebirths,
         creatures = table.clone(data.creatures),
     }
+    local dataStore = getDataStore()
+    if not dataStore then return end
     local success, err = pcall(function()
-        store:SetAsync("user_" .. player.UserId, payload)
+        dataStore:SetAsync("user_" .. player.UserId, payload)
     end)
     if not success then
         warn("[Memezito] DataStore save failed for " .. player.Name .. ": " .. tostring(err))
@@ -575,8 +592,10 @@ local function doRebirth(player)
     saveData(player)
 end
 
--- Create the map before player sessions begin. This is the first thing to inspect
--- in Studio Output if the world does not appear.
+-- Create the map before player sessions begin. DataStore access is lazy so
+-- persistence configuration can never prevent the world from being generated.
+print("[Memezito] Main.server.lua started on the server.")
+workspace:SetAttribute("MemezitoBootStatus", "Starting")
 createRemotes()
 local world = createWorld()
 for index, position in ipairs(BASE_POSITIONS) do
@@ -599,7 +618,9 @@ for index, position in ipairs(BASE_POSITIONS) do
         notify(player, "Escudo ativado por " .. SHIELD_SECONDS .. " segundos!", "success")
     end)
 end
-
+workspace:SetAttribute("MemezitoBootStatus", "Ready")
+print("[Memezito] World generated successfully: 8 bases, conveyor, arena.")
+ 
 local remotes = ReplicatedStorage:WaitForChild("MemezitoRemotes")
 remotes.RequestRebirth.OnServerEvent:Connect(doRebirth)
 
