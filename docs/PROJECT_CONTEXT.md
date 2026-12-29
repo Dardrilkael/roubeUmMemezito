@@ -120,3 +120,35 @@ Latest repository initialization commits include the server source commit `5d19d
 - Investigation found the malformed opening comment in the old server script; the initial ZIP was broken before the map could be generated.
 - The corrected server source and client HUD, Rojo project mapping, pinned tool version, setup script, README, ignore rules, and this project context are now stored in this repository.
 - User explicitly designated this GitHub repository as the canonical source and context location. Continue work from this repository and update this document with important changes.
+
+
+## Follow-up incident: Rojo build succeeds but published experience remains empty (2026-12-29)
+
+User ran `setup.ps1` successfully from `C:\Users\Gabri\Downloads\roubeUmMemezito`; Rokit installed the pinned Rojo version, the Rojo Studio plugin installation command completed, and Rojo built `RoubeUmMemezito.rbxlx`. User reports that after republishing, the live experience still appears empty.
+
+Important distinction: a successful `rojo build` proves only that the local place file was serialized. It does not prove that the server Script executes or that the intended Roblox cloud experience/place was updated.
+
+Reviewed current `default.project.json`: `src/server/Main.server.lua` maps to `ServerScriptService.Main`; `src/client/HUD.client.lua` maps to `StarterPlayer.StarterPlayerScripts.HUD`. This mapping is structurally correct. ServerScriptService scripts should run when enabled; verify the generated/published instance is a Script and its Enabled property is true.
+
+Changes made for diagnosis:
+- Removed eager `DataStoreService:GetDataStore` at server-script top level. DataStore acquisition is now lazy and protected by `pcall`, so persistence setup cannot prevent the map from being generated.
+- Added startup prints and `Workspace.MemezitoBootStatus` attribute (`Starting` then `Ready`) in Main.
+- Added temporary `src/server/BootDiagnostics.server.lua`, mapped as `ServerScriptService.BootDiagnostics`. It waits 8 seconds, checks for ArenaFloor, Conveyor, and Base_1 through Base_8, and prints PASS if present. If not, it creates a diagnostic platform with a red sign instructing the developer to open F9 → Server and copy the first red error.
+- This watchdog is temporary and should be removed after diagnosing the deployment.
+
+Current relevant commit sequence:
+- `d59b6fa`: lazy DataStore initialization and Main startup logs.
+- `b6db2a6`: add BootDiagnostics watchdog.
+- `c2abad8`: map BootDiagnostics in Rojo project.
+
+Next diagnostic workflow:
+1. User must `git pull` in their local checkout before running setup again; setup builds the current local checkout, it does not download GitHub changes itself.
+2. Run `.\setup.ps1` to build/open the current project.
+3. In Explorer, confirm ServerScriptService contains enabled Script instances named Main and BootDiagnostics.
+4. Publish the generated `RoubeUmMemezito.rbxlx` to the exact existing Roblox experience and starting place (not a newly created/other experience).
+5. Join the live experience and wait 8–10 seconds.
+6. If the red diagnostic platform appears, open Developer Console (F9) → Server and copy the first red error plus the BootCheck logs.
+7. If the game stays entirely empty and no BootCheck watchdog log appears, the published place likely does not contain these new server scripts, or the wrong experience/place/version is being opened; verify the correct cloud place and ServerScriptService contents.
+8. If Studio local Play can be used, also inspect View → Output with Server selected.
+
+Do not claim this follow-up diagnosis is resolved until the map appears in a real Studio server session or published live server. A successful Rojo build alone is not runtime verification.
