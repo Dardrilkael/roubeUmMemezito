@@ -12,6 +12,9 @@
       "$className": "ServerScriptService",
       "Main": {
         "$path": "src/server/Main.server.lua"
+      },
+      "BootDiagnostics": {
+        "$path": "src/server/BootDiagnostics.server.lua"
       }
     },
     "StarterPlayer": {
