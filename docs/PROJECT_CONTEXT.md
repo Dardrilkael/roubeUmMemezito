@@ -215,3 +215,43 @@ Recommended next step: retrieve live server logs, not rebuild again blindly.
   - or `[Memezito BootCheck] FAIL: Main.server.lua did not finish building the world.`
 - If F9 does not offer Server logs, use Creator Hub → Creations → select experience → Monitoring → Observability → Server Management (or Sessions → session → View Server logs). Roblox docs: https://create.roblox.com/docs/production/analytics/observability
 - Ask user for screenshot/text of server log lines and the first red error. Do not suggest another blind republish until logs or published-place script contents establish where the failure is.
+
+
+## Confirmed server compile error from live Developer Console (2026-12-29)
+
+User provided the live server log:
+```
+ServerScriptService.Main:2: Incomplete statement: expected assignment or a function call
+```
+
+The current repository's Main server source previously began with a four-line Lua long-comment header:
+```lua
+--[[
+    ROUBE UM MEMEZITO
+    Server-authoritative game logic. The world is generated at runtime.
+]]
+```
+That header is valid Lua/Luau. However, the reported line-2 error indicates the *published copy* was not parsing those lines as a long comment; it is consistent with the original malformed header `--[[]]` from the first ZIP, which closes the comment immediately and leaves the title text on line 2 as invalid code. The uploaded/local artifact was a different artifact/version and did not prove that this exact corrected source was the one that reached the cloud.
+
+Preventive source change:
+- Commit `c726a9f`: removed the multiline long-comment header entirely, replacing it with ordinary single-line `--` comments and a top-of-file print marker:
+  `[Memezito] SERVER SCRIPT BOOTED - 2026-12-29-header-fix-1`.
+- The marker must appear in Server Output after the new build is actually running. If it does not appear, the newly built Main script has not reached the live starting place or the server Script isn't being executed.
+
+Next user commands from existing local checkout:
+```powershell
+git pull --ff-only
+.\setup.ps1
+```
+Then in Studio:
+1. Open the newly generated `RoubeUmMemezito.rbxlx`.
+2. Confirm `ServerScriptService > Main` begins with ordinary comments, then the boot-marker print. It must not begin with `--[[]]`.
+3. Use **File → Publish to Roblox** to publish to the same existing experience and its actual start place. Avoid creating a new experience via Publish As unless intentionally selecting the existing experience and correct start place.
+4. Join the live game and inspect F9 → Server. First expected line:
+   `[Memezito] SERVER SCRIPT BOOTED - 2026-12-29-header-fix-1`.
+5. Then expected:
+   `[Memezito] Main.server.lua started on the server.`
+   `[Memezito] World generated successfully: 8 bases, conveyor, arena.`
+6. If the line-2 error persists, the running cloud place is still using the old Main source. Verify the experience's correct starting place and inspect ServerScriptService.Main.Source in the actual published place version if possible.
+
+Do not claim the game is fixed until the boot marker and world-generated line are observed in live Server Output or the map visibly appears.
