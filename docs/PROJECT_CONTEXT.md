@@ -176,3 +176,22 @@ Next response should stop recommending another blind republish and request one d
    - Watchdog log plus red diagnostic platform: Main failed before creating the full world; fix the first red server Output error.
    - Main startup + world generated logs, but live game empty: likely viewing a different experience/place/version, or a later script clears Workspace; check place identity and server logs.
 Do not claim resolved until confirmed with Explorer/Output or a visible running world.
+
+
+## Audit of user-uploaded build artifact `RoubeUmMemezito.rbxlx` (2026-12-29)
+
+Inspected the exact uploaded XML place file (38,610 bytes). It parses as Roblox XML and contains:
+- `ServerScriptService/BootDiagnostics` as a `Script`, RunContext token 0 (Legacy); source length 3,180 bytes.
+- `ServerScriptService/Main` as a `Script`, RunContext token 0 (Legacy); source length 27,091 bytes; source begins with the corrected `--[[`.
+- `StarterPlayer/StarterPlayerScripts/HUD` as a `LocalScript`; source length 6,866 bytes.
+- `ReplicatedStorage` and `Workspace` service instances.
+
+Important: the uploaded place file's `Workspace` is empty at edit time. There are no Baseplate, ArenaFloor, Conveyor, Base_1..Base_8 or SpawnLocation instances serialized into the place. This is consistent with the current code design because `Main.server.lua` creates all of those instances at runtime when the server Script executes. Therefore an empty viewport in Studio edit mode is expected for this artifact.
+
+The artifact confirms Rojo did include both server scripts and the HUD LocalScript in this build. It does NOT prove the scripts ran in a Studio server, nor that this exact file was uploaded to the intended Roblox cloud experience/place. There is no evidence in the artifact identifying which Roblox cloud place/version received a subsequent Publish operation.
+
+Next step should not be another blind build. Have the user open this exact uploaded place and check the actual live/runtime behavior:
+- If possible, press Play in this local file and inspect Output / F9 → Server.
+- If local Studio testing is unavailable, join the published experience and wait 8–10 seconds. Report whether the watchdog's red diagnostic platform appears.
+- If no platform appears, the online place likely does not contain or execute the included `BootDiagnostics` Script, suggesting the wrong cloud experience/start place was published/opened, or server scripts are disabled/not executing.
+- If platform appears, use F9 → Server and capture the first red error.
