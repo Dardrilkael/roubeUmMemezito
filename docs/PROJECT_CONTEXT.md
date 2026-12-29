@@ -255,3 +255,13 @@ Then in Studio:
 6. If the line-2 error persists, the running cloud place is still using the old Main source. Verify the experience's correct starting place and inspect ServerScriptService.Main.Source in the actual published place version if possible.
 
 Do not claim the game is fixed until the boot marker and world-generated line are observed in live Server Output or the map visibly appears.
+
+
+Follow-up hardening after the line-2 error:
+- Commit `ac3caf3`: updated `setup.ps1` validation to require the new ordinary single-line header and build marker rather than the old `--[[` opener. This prevents the installer from rejecting the hardened source.
+- Verified from GitHub that Main begins with:
+  `-- ROUBE UM MEMEZITO`
+  `-- Server-authoritative game logic. The world is generated at runtime.`
+  `-- Build marker: 2026-12-29-header-fix-1`
+  followed by the print marker.
+- Verified setup.ps1 no longer contains the old StartsWith("--[[") test and checks the new marker.
