@@ -100,15 +100,23 @@ When diagnosing an empty place:
 - Keep scripts and docs in English or Portuguese consistently; player-facing copy currently uses Brazilian Portuguese.
 
 ## Current status and next actions
-1. Commit the corrected project configuration and complete source files into this repository.
-2. Verify the syntax and Rojo build.
-3. Run a Studio Play test and fix the first Output error before adding features.
-4. Confirm the online experience uses the corrected place version; then retest via its public URL.
-5. Improve visuals, gameplay feedback, mobile UI, balancing, and multiplayer edge cases only after the base loop works.
+- [x] Initialize the GitHub repository on `main`.
+- [x] Commit `README.md`, `default.project.json`, `rokit.toml`, and `.gitignore`.
+- [x] Commit the complete server source at `src/server/Main.server.lua`; verified through GitHub fetch that it begins with the corrected `--[[` opener.
+- [x] Commit the client HUD at `src/client/HUD.client.lua`.
+- [x] Commit the one-command Windows setup/build script at `setup.ps1`.
+- [x] Commit this project context document.
+- [ ] Run the setup/build on the user's Windows machine and confirm Rojo creates `RoubeUmMemezito.rbxlx`.
+- [ ] Open the build in Studio, press Play, inspect Output, and confirm `Workspace/MemezitoWorld` is present.
+- [ ] Complete the gameplay and multiplayer test checklist above.
+- [ ] Republish the verified place and retest the public Roblox URL.
+
+Latest repository initialization commits include the server source commit `5d19d29`, HUD commit `d1bd4b5`, setup script commit `d130fd1`, and README/runtime guidance commit `0e9cff7`. The latest `main` commit at the time of this update is `52a0e34` (gitignore). GitHub fetches confirmed all expected project files are present. These remote checks confirm repository contents only; they do not constitute a Rojo build or Roblox Studio runtime test.
 
 ## Conversation history summary
 - User asked for a Roblox game inspired by Steal a Brainrot; project named Roube Um Memezito.
 - Initial deliverables were ZIP and PowerShell setup script intended to automate extraction, tool installation, Rojo build, and opening Studio.
 - User published the experience but found only an empty world.
-- Investigation found the malformed opening comment in the old server script; a corrected archive is available.
-- User supplied this repository URL specifically as the canonical place to save project source and retain development context. Continue work from this repository and update this document with important changes.
+- Investigation found the malformed opening comment in the old server script; the initial ZIP was broken before the map could be generated.
+- The corrected server source and client HUD, Rojo project mapping, pinned tool version, setup script, README, ignore rules, and this project context are now stored in this repository.
+- User explicitly designated this GitHub repository as the canonical source and context location. Continue work from this repository and update this document with important changes.
