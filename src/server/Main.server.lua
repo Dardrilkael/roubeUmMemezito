@@ -247,7 +247,7 @@ local function createBase(world, index, position)
     sign.CanCollide = false
     makeBillboard(sign, "BASE LIVRE", "Entre e construa seu imperio", Color3.new(1, 1, 1))
 
-    local barrier = makePart(model, "ShieldBarrier", Vector3.new(68, 8, 1), position + Vector3.new(0, 4, front * 20), color, Enum.Material.ForceField)
+    local barrier = makePart(model, "ShieldBarrier", Vector3.new(68, 8, 1), position + Vector3.new(0, 4, front * 20), color, Enum.Material.Neon)
     barrier.Transparency = 1
     barrier.CanCollide = false
 
