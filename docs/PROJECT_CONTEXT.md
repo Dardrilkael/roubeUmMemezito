@@ -153,3 +153,26 @@ Next diagnostic workflow:
 8. If Studio local Play can be used, also inspect View → Output with Server selected.
 
 Do not claim this follow-up diagnosis is resolved until the map appears in a real Studio server session or published live server. A successful Rojo build alone is not runtime verification.
+
+
+## Latest user report: still empty after another publish (2026-12-29)
+
+User reports the experience remains empty after the previous troubleshooting. There is not yet evidence that the newly added watchdog was actually included in the place version they opened/published, nor evidence from Explorer or Server Output. Do not assume the user built the latest GitHub commit or published to the intended starting place until verified.
+
+Current verified source state:
+- `default.project.json` maps `Main` and `BootDiagnostics` into `ServerScriptService`.
+- `Main.server.lua` has the corrected long comment opener, lazy protected DataStore acquisition, and boot logs.
+- `BootDiagnostics.server.lua` waits 8 seconds, checks `Workspace.MemezitoWorld`, and should create a visible red diagnostic sign/platform if the world was not created.
+- The mapping and files have been fetched from GitHub successfully. This verifies repository contents only; it does not verify what is inside the user's locally opened or cloud-published place.
+
+Next response should stop recommending another blind republish and request one diagnostic capture:
+1. Open the exact `.rbxlx` built from the current repo (first ensure `git pull --ff-only`).
+2. In Explorer expand `ServerScriptService`. Verify enabled Script children named `Main` and `BootDiagnostics` are present.
+3. Open View → Output (or F9 Developer Console) and select Server if available. Start the game if possible and inspect logs.
+4. Provide a screenshot showing Explorer with ServerScriptService expanded and the Output/Server errors. If unable to run a Studio session, at minimum send the Explorer screenshot from the exact place file.
+5. Interpret:
+   - Missing scripts: wrong local file was opened, Rojo mapping/build is stale, or user published/opened a different place.
+   - Both scripts present but no watchdog log after 8 seconds: the published server is not executing these Script instances, likely disabled/wrong place/server context; inspect Script.Enabled and place identity.
+   - Watchdog log plus red diagnostic platform: Main failed before creating the full world; fix the first red server Output error.
+   - Main startup + world generated logs, but live game empty: likely viewing a different experience/place/version, or a later script clears Workspace; check place identity and server logs.
+Do not claim resolved until confirmed with Explorer/Output or a visible running world.
