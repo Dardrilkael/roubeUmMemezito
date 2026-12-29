@@ -23,11 +23,12 @@ if (-not (Test-Path (Join-Path $ProjectPath "src/client/HUD.client.lua"))) {
 }
 
 $serverSource = Get-Content -LiteralPath (Join-Path $ProjectPath "src/server/Main.server.lua") -Raw
-if ($serverSource -match '^--\[\[\]\]') {
-    throw "The server script contains the old malformed comment opener. Replace it with --[[ before building."
+$serverHeader = $serverSource.TrimStart()
+if (-not $serverHeader.StartsWith("-- ROUBE UM MEMEZITO")) {
+    throw "Main.server.lua does not have the expected single-line header."
 }
-if (-not $serverSource.TrimStart().StartsWith("--[[")) {
-    throw "Main.server.lua must begin with a valid --[[ comment."
+if (-not $serverSource.Contains("SERVER SCRIPT BOOTED - 2026-12-29-header-fix-1")) {
+    throw "Main.server.lua is missing the expected runtime build marker. Run git pull before building."
 }
 
 Step "Checking Rokit"
