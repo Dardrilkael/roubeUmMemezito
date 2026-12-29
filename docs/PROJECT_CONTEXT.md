@@ -140,6 +140,7 @@ Current relevant commit sequence:
 - `d59b6fa`: lazy DataStore initialization and Main startup logs.
 - `b6db2a6`: add BootDiagnostics watchdog.
 - `c2abad8`: map BootDiagnostics in Rojo project.
+- `44d6842`: use Neon material for shield barrier rather than the ForceField material enum, to keep Part compatibility straightforward.
 
 Next diagnostic workflow:
 1. User must `git pull` in their local checkout before running setup again; setup builds the current local checkout, it does not download GitHub changes itself.
