@@ -1,0 +1,8 @@
+# Generated Roblox Studio place files
+*.rbxl
+*.rbxlx
+
+# Tool output and local caches
+.rojo/
+.rokit/
+*.log
